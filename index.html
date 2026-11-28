@@ -1,0 +1,174 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sirumugai Silks | Cleaning Audit</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fbf7f2;color:#3b1e2d;font-family:system-ui,Arial}
+header{padding:22px 16px;color:white;background:linear-gradient(120deg,#4b1027,#8b1e4b,#c08a3e)}header h1{margin:0 0 5px;font-size:1.45rem}header p{margin:0;color:#dbeafe}
+main{max-width:980px;margin:auto;padding:14px}.meta,.stat,.task{background:#fffdfb;border:1px solid #ead9c8;border-radius:12px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:13px}
+label{display:block;font-size:.78rem;color:#64748b;margin-bottom:4px}input,select,textarea{font:inherit}
+.meta input{width:100%;padding:9px;border:1px solid #dce2eb;border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.stat{padding:12px}.stat strong{display:block;font-size:1.35rem}.stat small{color:#64748b}
+.progress{height:8px;background:#e2e8f0;border-radius:9px;overflow:hidden}.bar{height:100%;background:#a32654;width:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}button{border:0;padding:10px 13px;border-radius:9px;font-weight:650;cursor:pointer}.blue{background:#8b1e4b;color:white}.plain{background:white;border:1px solid #dce2eb}.red{background:#fee2e2;color:#991b1b}
+.section{margin:15px 0}.secthead{display:flex;justify-content:space-between;padding:12px;background:#f2e4d5;color:#5a243b;border-radius:11px 11px 0 0;font-weight:700}
+.task{border-radius:0;border-top:0;padding:12px;display:grid;grid-template-columns:1fr auto;gap:10px}.task:last-child{border-radius:0 0 11px 11px}.task.pass{border-left:4px solid #16a34a}.task.fail{border-left:4px solid #dc2626}.task.na{border-left:4px solid #94a3b8}
+.taskname{font-weight:650}.assignee{font-size:.8rem;color:#64748b;margin-top:3px}.status{border:1px solid #dce2eb;border-radius:8px;padding:8px;background:white} .remark{grid-column:1/-1;width:100%;min-height:38px;padding:8px;border:1px solid #dce2eb;border-radius:8px;resize:vertical}
+.evidence{grid-column:1/-1}
+.evidence-label{font-size:.8rem;font-weight:600;color:#6b2944;margin:4px 0 7px}
+.evidence-input{width:100%;font-size:.85rem;padding:8px;border:1px dashed #caa9b8;border-radius:8px;background:#fff8fb}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.photo-wrap{position:relative;width:92px;height:92px;border:1px solid #ead9c8;border-radius:9px;overflow:hidden;background:#f8eee8}
+.photo-wrap img{width:100%;height:100%;object-fit:cover}
+.photo-remove{position:absolute;right:3px;top:3px;padding:2px 6px;border-radius:50%;background:#7f1d1d;color:white;font-size:12px}
+
+ 
+.dashboard{margin-top:26px;background:#fffdfb;border:1px solid #ead9c8;border-radius:14px;padding:14px}
+.dashboard-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dashboard-title h2{margin:0;color:#5a243b;font-size:1.1rem}
+.dashboard-title span{font-size:.8rem;color:#64748b}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+.filters input{width:100%;padding:9px;border:1px solid #dce2eb;border-radius:8px}
+.report{border:1px solid #ead9c8;border-radius:10px;padding:12px;margin:9px 0;background:#fff}
+.report-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.report-title{font-weight:700;color:#5a243b}
+.report-meta{font-size:.82rem;color:#64748b;margin:4px 0 8px}
+.report-actions{display:flex;gap:6px;flex-wrap:wrap}
+.report-actions button{font-size:.8rem;padding:7px 10px}
+.report-fail{color:#b91c1c;font-weight:700}
+.no-reports{color:#64748b;font-size:.9rem;padding:12px}
+\nfooter{text-align:center;color:#64748b;font-size:.78rem;margin:22px 0}
+@media(max-width:550px){.stats{grid-template-columns:repeat(2,1fr)}.task{grid-template-columns:1fr}.status{width:100%}}
+@media print{header{print-color-adjust:exact}.actions{display:none}.task{break-inside:avoid}.meta input{border:0}}
+</style></head><body>
+<header><h1>Sirumugai Silks</h1><p>Store Cleaning &amp; Maintenance Audit</p></header>
+<main><div class="meta">
+<div><label>Outlet / Location</label><input id="outlet" placeholder="Outlet name"></div>
+<div><label>Audit Date</label><input id="date" type="date"></div>
+<div><label>Auditor</label><input id="auditor" placeholder="Name"></div>
+<div><label>Shift / Time</label><input id="shift" placeholder="Shift or time"></div>
+</div>
+<div class="stats"><div class="stat"><strong id="total">25</strong><small>Total tasks</small></div><div class="stat"><strong id="reviewed">0</strong><small>Reviewed</small></div><div class="stat"><strong id="failed">0</strong><small>Failed</small></div><div class="stat"><strong id="score">—</strong><small>Audit score</small></div></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="actions"><button class="blue" onclick="submitAudit()">Submit Audit Report</button><button class="plain" onclick="exportCSV()">Export Current CSV</button><button class="plain" onclick="window.print()">Print / Save PDF</button><button class="plain" onclick="saveDraft()">Save Draft</button><button class="plain" onclick="loadDraft()">Load Draft</button><button class="red" onclick="resetAll()">Reset</button></div>
+<div id="list"></div>
+<section class="dashboard">
+ <div class="dashboard-title"><h2>Audit Report Dashboard</h2><span>Saved reports on this device</span></div>
+ <div class="filters">
+  <div><label>Filter by outlet</label><input id="filterOutlet" placeholder="Outlet name" oninput="renderHistory()"></div>
+  <div><label>Filter by date</label><input id="filterDate" type="date" onchange="renderHistory()"></div>
+ </div>
+ <div id="history"></div>
+ <div class="actions"><button class="plain" onclick="exportHistoryCSV()">Export Dashboard CSV</button><button class="red" onclick="clearHistory()">Clear Report History</button></div>
+</section>
+<footer>Score = Pass ÷ (Pass + Fail). N/A is excluded. Failed tasks require photo evidence before submission.</footer></main>
+<script>
+const tasks=[{"section": "Outside Area", "task": "DUST BIN CLEARANCE", "assignee": "Sasi kala / Maha"}, {"section": "Outside Area", "task": "WALL TILES AND FLOOR TILES", "assignee": "Jothi"}, {"section": "Outside Area", "task": "CHAIRS & SLIPPERS ARE IN MENTIOED PLACE", "assignee": "Jothi"}, {"section": "Outside Area", "task": "BIKES SHOULD BE PARKED IN OUTSIDE THE GATE", "assignee": "Jothi"}, {"section": "Outside Area", "task": "OUTSIDE GLASS CLEAING", "assignee": "Jothi"}, {"section": "Entrance Area", "task": "DOOR GLASS, DISPLAY GLASS AND PILLAR MIRRORS.", "assignee": "Aiya"}, {"section": "Entrance Area", "task": "COMPUTER TABLE, BUNDLE TABLE IN AND OUT , ALL TABLE CORNERS", "assignee": "Dhanam"}, {"section": "Entrance Area", "task": "ALL PRINTER , COMPUTER ,COUNTING MACHINE AND BOOK KEEPING AREAS", "assignee": "Dhanam"}, {"section": "Entrance Area", "task": "GOD PHOTOS ,GOLD LETTER AND FULL WALL", "assignee": "Dhanam"}, {"section": "Entrance Area", "task": "BAGS AND PHOTOS NEED TO BE PLACE AS MENTIONED", "assignee": "Sasi kala"}, {"section": "Selling Area – Phase 1", "task": "RACKS, GLASSES AND ALL SAREES SHOULD BE DUSTED PROPERLY", "assignee": "Dhanam"}, {"section": "Selling Area – Phase 1", "task": "AC, FANS, MIRRORS, DISPLAY AND AWARD AREAS", "assignee": "Dhanam"}, {"section": "Selling Area – Phase 1", "task": "TABLE AND BED SPREAD PLACED", "assignee": "Maha"}, {"section": "Selling Area – Phase 1", "task": "DRINKING WATER BOTTLE FILLED AND AVAILABLE FOR ALL TIME", "assignee": "Jothi"}, {"section": "Selling Area – Phase 1", "task": "SAREE SHOULD BE RACKED PROPERLY", "assignee": "Maha"}, {"section": "Selling Area – Phase 2", "task": "CAFETERIA AREA AND OTHERS , CLEANED AND KEPT PROPERLY", "assignee": "Jothi"}, {"section": "Selling Area – Phase 2", "task": "OFFICE GLASSES TABLES AND MIRRORS", "assignee": "Aiya"}, {"section": "Selling Area – Phase 2", "task": "RACKS, GLASSES AND ALL SAREES SHOULD BE DUSTED PROPERLY", "assignee": "Maha"}, {"section": "Selling Area – Phase 2", "task": "AC, FANS, MIRRORS, DISPLAY TABLE AND BED SPREAD", "assignee": "Maha"}, {"section": "Selling Area – Phase 2", "task": "SAREE SHOULD BE RACKED PROPERLY", "assignee": "Maha"}, {"section": "Godown / Outside Area", "task": "GODOWN AREA CLEANED AND SHOULD BE LOCKED ALL THE TIME", "assignee": "Jothi"}, {"section": "Godown / Outside Area", "task": "SIDE PATH SHOULD BE CLEAN AND CLOSE THE DOOR", "assignee": "Jothi"}, {"section": "Godown / Outside Area", "task": "TOILET SHOULD BE CLEANED PROPERLY", "assignee": "All weekly onces"}, {"section": "Godown / Outside Area", "task": "BUCKET AND OTHER CLEANING ITEMS ARE KEPT IN TOILET", "assignee": "All weekly onces"}, {"section": "Godown / Outside Area", "task": "PETROL , COFEE POWDER AND OTHERS THING THERE", "assignee": "Kalai / Maha"}];
+const choices=["Not checked","Pass","Fail","N/A"];
+let state=tasks.map(()=>({status:"Not checked",remarks:"",photos:[]}));
+const list=document.getElementById("list");
+function draw(){
+ list.innerHTML="";
+ [...new Set(tasks.map(t=>t.section))].forEach(section=>{
+  const box=document.createElement("section");box.className="section";
+  const head=document.createElement("div");head.className="secthead";
+  head.innerHTML=`<span>${section}</span><span class="sectionprogress"></span>`;box.append(head);
+  tasks.forEach((t,i)=>{if(t.section!==section)return;
+   const card=document.createElement("div");card.className="task "+(state[i].status==="Pass"?"pass":state[i].status==="Fail"?"fail":state[i].status==="N/A"?"na":"");
+   card.innerHTML=`<div><div class="taskname">${t.task}</div></div>
+   <select class="status" onchange="changeStatus(${i},this.value)">${choices.map(c=>`<option ${c===state[i].status?"selected":""}>${c}</option>`).join("")}</select>
+   <textarea class="remark" placeholder="Remarks / corrective action" onchange="changeRemark(${i},this.value)">${state[i].remarks}</textarea>
+   <div class="evidence"><div class="evidence-label">Photo evidence (attach multiple images)</div>
+   <input class="evidence-input" type="file" accept="image/*" multiple onchange="addPhotos(${i},this.files)">
+   <div class="photos">${(state[i].photos||[]).map((src,j)=>`<div class="photo-wrap"><img src="${src}" alt="Evidence photo"><button class="photo-remove" type="button" onclick="removePhoto(${i},${j})">×</button></div>`).join("")}</div></div>`;
+   box.append(card);
+  });
+  list.append(box);
+ });update();
+}
+function changeStatus(i,v){state[i].status=v;draw()}
+function changeRemark(i,v){state[i].remarks=v}
+function addPhotos(i,files){
+ const picked=[...files].filter(f=>f.type.startsWith("image/"));
+ picked.forEach(file=>{
+  const reader=new FileReader();
+  reader.onload=()=>compressImage(reader.result).then(small=>{
+    state[i].photos=state[i].photos||[];state[i].photos.push(small);draw();
+  });
+  reader.readAsDataURL(file);
+ });
+}
+function compressImage(dataUrl){
+ return new Promise(resolve=>{
+  const img=new Image();
+  img.onload=()=>{
+   const max=1100,scale=Math.min(1,max/Math.max(img.width,img.height));
+   const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   resolve(canvas.toDataURL("image/jpeg",0.72));
+  };
+  img.onerror=()=>resolve(dataUrl);img.src=dataUrl;
+ });
+}
+function removePhoto(i,j){state[i].photos.splice(j,1);draw();}
+
+function update(){
+ let pass=state.filter(x=>x.status==="Pass").length,fail=state.filter(x=>x.status==="Fail").length,na=state.filter(x=>x.status==="N/A").length,reviewed=pass+fail+na;
+ document.getElementById("reviewed").textContent=reviewed;document.getElementById("failed").textContent=fail;
+ document.getElementById("score").textContent=pass+fail?Math.round(pass/(pass+fail)*100)+"%":"—";
+ document.getElementById("bar").style.width=reviewed/tasks.length*100+"%";
+ document.querySelectorAll(".section").forEach((el,j)=>{let sec=[...new Set(tasks.map(t=>t.section))][j],idx=tasks.map((t,i)=>t.section===sec?i:-1).filter(i=>i>=0);el.querySelector(".sectionprogress").textContent=idx.filter(i=>state[i].status!=="Not checked").length+" / "+idx.length+" reviewed"});
+}
+function getMeta(){return ["outlet","date","auditor","shift"].reduce((o,k)=>(o[k]=document.getElementById(k).value,o),{})}
+function saveDraft(){try{localStorage.setItem("sirumugaiCleaningAuditDraft",JSON.stringify({state,meta:getMeta()}));alert("Draft saved on this device.");}catch(e){alert("Could not save draft. Image attachments may be using too much device storage. Try removing some photos.");}}
+function loadDraft(){let x=localStorage.getItem("sirumugaiCleaningAuditDraft");if(!x){alert("No draft found.");return}let d=JSON.parse(x);state=d.state||state;Object.entries(d.meta||{}).forEach(([k,v])=>document.getElementById(k).value=v||"");draw();alert("Draft loaded.");}
+function getScore(){let pass=state.filter(x=>x.status==="Pass").length,fail=state.filter(x=>x.status==="Fail").length;return pass+fail?Math.round(pass/(pass+fail)*100):0}
+function submitAudit(){
+ const incomplete=state.map((x,i)=>x.status==="Not checked"?i:-1).filter(i=>i>=0);
+ if(incomplete.length){alert("Please review all checklist tasks before submitting. Remaining: "+incomplete.length);return;}
+ const noEvidence=state.map((x,i)=>x.status==="Fail"&&(!x.photos||!x.photos.length)?i:-1).filter(i=>i>=0);
+ if(noEvidence.length){alert("Photo evidence is required for every failed task. Please attach images to "+noEvidence.length+" failed item(s).");document.querySelectorAll(".task.fail .evidence-input")[0]?.scrollIntoView({behavior:"smooth",block:"center"});return;}
+ if(!document.getElementById("outlet").value.trim()){alert("Please enter the outlet/location.");return;}
+ const report={id:Date.now(),submittedAt:new Date().toISOString(),meta:getMeta(),state:JSON.parse(JSON.stringify(state)),score:getScore(),pass:state.filter(x=>x.status==="Pass").length,fail:state.filter(x=>x.status==="Fail").length,na:state.filter(x=>x.status==="N/A").length};
+ try{
+  const history=JSON.parse(localStorage.getItem("sirumugaiAuditHistory")||"[]");history.unshift(report);
+  localStorage.setItem("sirumugaiAuditHistory",JSON.stringify(history));
+  renderHistory();
+  alert("Audit report submitted and added to the dashboard.");
+ }catch(e){alert("Unable to save report. Device storage may be full due to photo evidence. Please reduce/remove images and try again.");}
+}
+function renderHistory(){
+ const target=document.getElementById("history");if(!target)return;
+ let history=JSON.parse(localStorage.getItem("sirumugaiAuditHistory")||"[]");
+ const outletFilter=(document.getElementById("filterOutlet")?.value||"").toLowerCase().trim();
+ const dateFilter=document.getElementById("filterDate")?.value||"";
+ history=history.filter(r=>(!outletFilter||(r.meta.outlet||"").toLowerCase().includes(outletFilter))&&(!dateFilter||(r.meta.date||"")===dateFilter));
+ if(!history.length){target.innerHTML='<div class="no-reports">No saved reports match these filters.</div>';return;}
+ target.innerHTML=history.map(r=>`<div class="report"><div class="report-head"><div class="report-title">${escapeHTML(r.meta.outlet||"Outlet")} · ${escapeHTML(r.meta.date||"Undated")}</div><div>${r.score}% score</div></div><div class="report-meta">Auditor: ${escapeHTML(r.meta.auditor||"—")} · Shift: ${escapeHTML(r.meta.shift||"—")} · Pass: ${r.pass} · Fail: <span class="report-fail">${r.fail}</span> · N/A: ${r.na}</div><div class="report-actions"><button class="plain" onclick="viewReport(${r.id})">View report</button><button class="plain" onclick="loadReportToForm(${r.id})">Load into form</button><button class="plain" onclick="downloadReportCSV(${r.id})">Download CSV</button><button class="red" onclick="deleteReport(${r.id})">Delete</button></div></div>`).join("");
+}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function viewReport(id){
+ const r=JSON.parse(localStorage.getItem("sirumugaiAuditHistory")||"[]").find(x=>x.id===id);if(!r)return;
+ const fails=r.state.map((s,i)=>s.status==="Fail"?{task:tasks[i].task,remarks:s.remarks,photos:s.photos||[]}:null).filter(Boolean);
+ let details=`Outlet: ${r.meta.outlet}\nDate: ${r.meta.date}\nAuditor: ${r.meta.auditor}\nShift: ${r.meta.shift}\nScore: ${r.score}%\nPass: ${r.pass} | Fail: ${r.fail} | N/A: ${r.na}\n\nFAILED TASKS:\n`;
+ details+=fails.length?fails.map(f=>"- "+f.task+"\n  Remarks: "+(f.remarks||"None")+"\n  Photos: "+f.photos.length).join("\n\n"):"None";
+ alert(details);
+}
+function loadReportToForm(id){const r=JSON.parse(localStorage.getItem("sirumugaiAuditHistory")||"[]").find(x=>x.id===id);if(!r)return;state=JSON.parse(JSON.stringify(r.state));Object.entries(r.meta||{}).forEach(([k,v])=>{if(document.getElementById(k))document.getElementById(k).value=v||""});draw();window.scrollTo({top:0,behavior:"smooth"});}
+function deleteReport(id){if(!confirm("Delete this saved audit report?"))return;let h=JSON.parse(localStorage.getItem("sirumugaiAuditHistory")||"[]").filter(x=>x.id!==id);localStorage.setItem("sirumugaiAuditHistory",JSON.stringify(h));renderHistory();}
+function clearHistory(){if(!confirm("Delete all submitted audit reports from this device?"))return;localStorage.removeItem("sirumugaiAuditHistory");renderHistory();}
+function makeReportCSV(r){
+ let rows=[["Outlet",r.meta.outlet],["Audit date",r.meta.date],["Auditor",r.meta.auditor],["Shift",r.meta.shift],["Score",r.score+"%"],["Pass",r.pass],["Fail",r.fail],["N/A",r.na],[],["Section","Task","Status","Remarks","Photo evidence count"]];
+ tasks.forEach((t,i)=>rows.push([t.section,t.task,r.state[i].status,r.state[i].remarks,(r.state[i].photos||[]).length]));
+ return rows.map(row=>row.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n");
+}
+function downloadReportCSV(id){const r=JSON.parse(localStorage.getItem("sirumugaiAuditHistory")||"[]").find(x=>x.id===id);if(!r)return;downloadText(makeReportCSV(r),`Sirumugai_audit_${r.meta.date||"report"}.csv`);}
+function exportHistoryCSV(){let h=JSON.parse(localStorage.getItem("sirumugaiAuditHistory")||"[]");let rows=[["Outlet","Date","Auditor","Shift","Score","Pass","Fail","N/A","Submitted"]];h.forEach(r=>rows.push([r.meta.outlet,r.meta.date,r.meta.auditor,r.meta.shift,r.score,r.pass,r.fail,r.na,r.submittedAt]));downloadText(rows.map(row=>row.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n"),"Sirumugai_audit_dashboard.csv");}
+function downloadText(textContent,filename){let a=document.createElement("a"),url=URL.createObjectURL(new Blob([textContent],{type:"text/csv;charset=utf-8"}));a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function resetAll(){if(!confirm("Clear the checklist and audit details?"))return;state=tasks.map(()=>({status:"Not checked",remarks:"",photos:[]}));["outlet","date","auditor","shift"].forEach(k=>document.getElementById(k).value="");draw()}
+function exportCSV(){
+ let rows=[["Outlet",document.getElementById("outlet").value],["Audit date",document.getElementById("date").value],["Auditor",document.getElementById("auditor").value],["Shift",document.getElementById("shift").value],[],["Section","Task","Status","Remarks","Photo evidence count"]];
+ tasks.forEach((t,i)=>rows.push([t.section,t.task,state[i].status,state[i].remarks,(state[i].photos||[]).length]));
+ let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n");
+ let a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download="cleaning_audit_"+(document.getElementById("date").value||"audit")+".csv";a.click();URL.revokeObjectURL(url)
+}
+document.getElementById("date").value=new Date().toISOString().slice(0,10);draw();renderHistory();
+</script></body></html>
